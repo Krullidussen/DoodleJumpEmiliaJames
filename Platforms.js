@@ -1,26 +1,24 @@
-/* jshint esversion: 8 */
+/* jshint esversion: 8, module: true */
 
 let normalImg, movingImg, breakingImg;
-let platforms = [];
-
+export let platforms = [];
 const PLATFORM_COUNT = 8;
 
-async function setup() {
+export async function loadPlatformImages() {
     normalImg = await loadImage('ImageAssets/Platform.png');
     movingImg = await loadImage('ImageAssets/MovingPlatform.png');
     breakingImg = await loadImage('ImageAssets/BreakingPlatform.png');
+}
 
-    createCanvas(400, 600);
-
+export function startPlatforms() {
+    platforms = [];
     platforms.push(createPlatform(width / 2 - 40, height - 40, "normal"));
     while (platforms.length < PLATFORM_COUNT) {
         addPlatformAbove();
     }
 }
 
-function draw(){
-    background(173, 216, 230);
-
+export function updateAndDrawPlatforms() {
     for (let i = 0; i < platforms.length; i++) {
         updatePlatform(platforms[i]);
         drawPlatform(platforms[i]);
@@ -63,8 +61,8 @@ function addPlatformAbove() {
     let x = random(0, width - 80);
     platforms.push(createPlatform(x, y, randomType()));
 }
-//rörelse och ritninig
 
+//rörelse och ritninig
 function updatePlatform(p) {
     if (p.type === "moving") {
         p.x += p.speed;
@@ -93,10 +91,11 @@ function drawPlatform(p) {
     }
     image(img, p.x, p.y, p.width, p.height);
 }
-//nya plattformar när man åker uppåt
 
+//nya plattformar när man åker uppåt
 function scrollPlatforms(amount) {
     for (let i = 0; i < platforms.length; i++) {
+        platforms[i].y += amount;
 
     }
 }
