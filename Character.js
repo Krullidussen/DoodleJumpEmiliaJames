@@ -16,6 +16,7 @@ class Player {
     this.facing = 1; // 1 = right, -1 = left
   }
 
+  // Left and Right movement
   move() {
     const speed = 5;
     const previousX = this.x;
