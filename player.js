@@ -1,3 +1,7 @@
+/* jshint esversion: 8, module: true */
+/* global keyIsDown, LEFT_ARROW, RIGHT_ARROW, constrain, width,
+          push, pop, translate, scale, image */
+
 export class Player {
   constructor(x, y, sprite) {
     this.x = x;
@@ -9,6 +13,7 @@ export class Player {
 
     this.velocityY = 0;
     this.facing = 1; // 1 = right, -1 = left
+    this.previousFeet = this.y + this.height;
   }
 
   move() {
@@ -44,12 +49,15 @@ export class Player {
     pop();
   }
 
-  updateJump(platform) {
-    const previousFeet = this.y + this.height;
-
+  // Gravity: runs once per frame
+  applyGravity() {
+    this.previousFeet = this.y + this.height;
     this.velocityY += 0.4;
     this.y += this.velocityY;
+  }
 
+  // Did she land on this platform?
+  landsOn(platform) {
     const currentFeet = this.y + this.height;
 
     const overlapsHorizontally =
@@ -58,11 +66,13 @@ export class Player {
 
     const crossedPlatformTop =
       previousFeet <= platform.y && currentFeet >= platform.y;
+  
+    return this.velocityY > 0 && overlapsHorizontally && crossedPlatformTop;
+  }
 
-    // Bounce when her feet cross the platform's top on the way down.
-    if (this.velocityY > 0 && overlapsHorizontally && crossedPlatformTop) {
+  // Bounce when her feet cross the platform's top on the way down.
+    bounce(platform) {
       this.y = platform.y - this.height;
       this.velocityY = -12;
-    }
   }
 }
