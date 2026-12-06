@@ -1,4 +1,5 @@
 /* jshint esversion: 8, module: true */
+/* global loadImage, image, random, width, height */
 
 let normalImg, movingImg, breakingImg;
 export let platforms = [];
@@ -93,7 +94,7 @@ function drawPlatform(p) {
 }
 
 //nya plattformar när man åker uppåt
-function scrollPlatforms(amount) {
+export function scrollPlatforms(amount) {
     for (let i = 0; i < platforms.length; i++) {
         platforms[i].y += amount;
 
