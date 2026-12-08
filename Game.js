@@ -9,8 +9,8 @@ import { Player } from "./player.js";
 let playerSprite;
 let player;
 let score = 0;
-let gameOver = false;
-let retryButton;
+let gameState = "start";
+let menuButton;
 
 async function setup() {
     playerSprite = await loadImage("asset/player.png");
@@ -18,33 +18,35 @@ async function setup() {
 
     createCanvas(400, 600);
 
-    retryButton = {
+    menuButton = {
         x: width / 2 - 80,
         y: height / 2 + 20,
         width: 160,
         height: 50
     };
-
-    resetGame();
 }
 
 function resetGame() {
     score = 0;
-    gameOver = false;
-
     startPlatforms();
     player = new Player(width / 2 - 32, height - 250, playerSprite);
+    gameState = "playing";
 }
 
 function draw() {
     background(173, 216, 230);
 
-    if (!player) {
+    // Wait until setup has finished loading the images.
+    if (!menuButton) {
         return;
     }
 
-    // Show the menu while the game is over.
-    if (gameOver) {
+    if (gameState === "start") {
+        drawStartScreen();
+        return;
+    }
+
+    if (gameState === "gameOver") {
         drawGameOver();
         return;
     }
@@ -52,9 +54,8 @@ function draw() {
     player.move();
     player.applyGravity();
 
-    // Trigger game over when the whole player falls below the canvas.
     if (player.y >= height) {
-        gameOver = true;
+        gameState = "gameOver";
         drawGameOver();
         return;
     }
@@ -74,7 +75,6 @@ function checkPlatformCollision() {
         if (!p.broken && player.landsOn(p)) {
             player.bounce(p);
 
-            // Each platform awards its point on the first bounce.
             if (!p.scored) {
                 score += 1;
                 p.scored = true;
@@ -109,54 +109,77 @@ function drawScore() {
     pop();
 }
 
+function drawStartScreen() {
+    push();
+
+    noStroke();
+    fill(30);
+    textAlign(CENTER, CENTER);
+    textSize(36);
+    text("Doodle Jump", width / 2, height / 2 - 60);
+
+    pop();
+
+    drawMenuButton("Play");
+}
+
 function drawGameOver() {
     push();
 
     noStroke();
+    fill(30);
     textAlign(CENTER, CENTER);
 
-    fill(30);
     textSize(36);
     text("Game Over", width / 2, height / 2 - 80);
 
     textSize(24);
     text("Final score: " + score, width / 2, height / 2 - 35);
 
-    // Draw the retry button.
+    pop();
+
+    drawMenuButton("Retry");
+}
+
+// Shared drawing function for the Play and Retry buttons.
+function drawMenuButton(label) {
+    push();
+
+    noStroke();
     rectMode(CORNER);
     fill(30);
     rect(
-        retryButton.x,
-        retryButton.y,
-        retryButton.width,
-        retryButton.height,
+        menuButton.x,
+        menuButton.y,
+        menuButton.width,
+        menuButton.height,
         8
     );
 
     fill(255);
     textSize(22);
+    textAlign(CENTER, CENTER);
     text(
-        "Retry",
-        retryButton.x + retryButton.width / 2,
-        retryButton.y + retryButton.height / 2
+        label,
+        menuButton.x + menuButton.width / 2,
+        menuButton.y + menuButton.height / 2
     );
 
     pop();
 }
 
 function mousePressed() {
-    if (!gameOver) {
+    if (!menuButton || gameState === "playing") {
         return;
     }
 
-    // Check whether the click is inside the retry button.
-    let clickedRetry =
-        mouseX >= retryButton.x &&
-        mouseX <= retryButton.x + retryButton.width &&
-        mouseY >= retryButton.y &&
-        mouseY <= retryButton.y + retryButton.height;
+    let clickedButton =
+        mouseX >= menuButton.x &&
+        mouseX <= menuButton.x + menuButton.width &&
+        mouseY >= menuButton.y &&
+        mouseY <= menuButton.y + menuButton.height;
 
-    if (clickedRetry) {
+    if (clickedButton) {
         resetGame();
     }
 }
