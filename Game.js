@@ -39,18 +39,17 @@ function draw() {
 function checkPlatformCollision() {
     for (let i = 0; i < platforms.length; i++) {
         let p = platforms[i];
-
         if (!p.broken && player.landsOn(p)) {
+            player.bounce(p);
+            
+            // Each platform awards its point on the first bounce.
+            if (!p.scored) {
+                score += 1;
+                p.scored = true;
+            }
+
             if (p.type === "breaking") {
                 p.broken = true;
-            } else {
-                player.bounce(p);
-
-                // Each platform awards its point on the first bounce.
-                if (!p.scored) {
-                    score += 1;
-                    p.scored = true;
-                }
             }
         }
     }
