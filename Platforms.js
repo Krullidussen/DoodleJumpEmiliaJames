@@ -3,7 +3,7 @@
 
 let normalImg, movingImg, breakingImg;
 let platforms = [];
-const PLATFORM_COUNT = 8;
+const PLATFORM_COUNT = 7;
 
 async function loadPlatformImages() {
     normalImg = await loadImage('ImageAssets/Platform.png');
